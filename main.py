@@ -32,6 +32,15 @@ fills_seen = 0
 
 
 def score(closes):
+    """Volatility-penalised momentum score, or None if unusable.
+
+    Returns None when history is too short for most lookbacks or
+    contains a non-positive close; callers simply skip such symbols.
+    """
+    # A zero/negative close is bad data, not a signal: log() and the
+    # return ratios below would crash or invert, so skip the symbol.
+    if not closes or any(c <= 0 for c in closes[-49:]):
+        return None
     total = 0.0
     weight = 0.0
     for lookback, w in LOOKBACKS:
